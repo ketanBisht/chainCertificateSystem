@@ -1,0 +1,1 @@
+/Users/ketanbisht/letsCode/projects/wallet/SkillsOnChain/contracts/target/sbpf-solana-solana/release/libskills_on_chain.rlib: /Users/ketanbisht/letsCode/projects/wallet/SkillsOnChain/contracts/programs/skills_on_chain/src/lib.rs

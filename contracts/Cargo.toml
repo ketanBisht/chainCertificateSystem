@@ -1,0 +1,24 @@
+[workspace]
+members = [
+    "programs/*"
+]
+resolver = "2"
+
+# Force constant_time_eq to 0.3.1 — 0.4.2 requires edition2024 which Solana BPF cargo (1.84) can't parse
+[workspace.dependencies]
+constant_time_eq = "=0.3.1"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[patch.crates-io]
+# Force blake3 to 1.7.0 to avoid constant_time_eq 0.4.2 (edition2024)
+blake3 = { git = "https://github.com/BLAKE3-team/BLAKE3", tag = "1.7.0" } 
+constant_time_eq = { git = "https://github.com/cesarb/constant_time_eq", tag = "0.3.1" }
+wit-bindgen = { git = "https://github.com/bytecodealliance/wit-bindgen", tag = "v0.50.0" }
+[profile.release.build-override]
+opt-level = 3
+codegen-units = 1
+
