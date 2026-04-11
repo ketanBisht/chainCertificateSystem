@@ -1,0 +1,5 @@
+/Users/ketanbisht/letsCode/projects/wallet/SkillsOnChain/contracts/target/release/deps/anchor_derive_serde-f2b6221de5392bf4.d: /Users/ketanbisht/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anchor-derive-serde-0.30.1/src/lib.rs
+
+/Users/ketanbisht/letsCode/projects/wallet/SkillsOnChain/contracts/target/release/deps/libanchor_derive_serde-f2b6221de5392bf4.dylib: /Users/ketanbisht/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anchor-derive-serde-0.30.1/src/lib.rs
+
+/Users/ketanbisht/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/anchor-derive-serde-0.30.1/src/lib.rs:

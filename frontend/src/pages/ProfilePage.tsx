@@ -6,14 +6,16 @@ import { getCredentials, type Credential } from '../lib/api';
 import { PROGRAM_ID } from '../lib/idl';
 import { useIpfsMetadata } from '../hooks/useIpfsMetadata';
 import { CredentialModal } from '../components/CredentialModal';
+import { TagFilter } from '../components/TagFilter';
 
 // ─── On-chain PDA lookup ─────────────────────────────────────────────────────
 
 async function checkOnChain(userWallet: string, skillId: string, connection: Connection): Promise<boolean> {
     try {
         const programId = new PublicKey(PROGRAM_ID);
+        const encoder = new TextEncoder();
         const [credentialPDA] = PublicKey.findProgramAddressSync(
-            [Buffer.from('credential'), new PublicKey(userWallet).toBuffer(), Buffer.from(skillId, 'utf8')],
+            [encoder.encode('credential'), new PublicKey(userWallet).toBytes(), encoder.encode(skillId).slice(0, 32)],
             programId
         );
         const info = await connection.getAccountInfo(credentialPDA);
@@ -31,6 +33,7 @@ const ProfilePage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [selectedCredential, setSelectedCredential] = useState<Credential | null>(null);
+    const [filterTag, setFilterTag] = useState<string>('All');
 
     useEffect(() => {
         if (!wallet) return;
@@ -101,6 +104,11 @@ const ProfilePage = () => {
                 </div>
             </div>
 
+            {/* Filter */}
+            {credentials.length > 0 && (
+                <TagFilter activeFilter={filterTag} onFilterChange={setFilterTag} />
+            )}
+
             {/* Credentials Grid */}
             {credentials.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-12 rounded-4xl border-2 border-dashed border-border text-center">
@@ -109,7 +117,9 @@ const ProfilePage = () => {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {credentials.map((c) => (
+                    {credentials
+                        .filter(c => filterTag === 'All' || c.tag === filterTag)
+                        .map((c) => (
                         <ProfileCard 
                             key={c._id} 
                             credential={c} 
@@ -227,5 +237,6 @@ const OnChainBadge = ({ status }: { status: 'checking' | 'verified' | 'failed' }
         </span>
     );
 };
+
 
 export default ProfilePage;

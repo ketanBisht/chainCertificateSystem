@@ -3,14 +3,16 @@ import { useWallet } from '@solana/wallet-adapter-react';
 import {
     ShieldCheck, Upload, FileSignature, ExternalLink,
     Loader2, AlertCircle, RefreshCw, XCircle,
-    UserPlus, Crown, Users, Copy, Check
+    UserPlus, Crown, Users, Copy, Check, Share2, Lock
 } from 'lucide-react';
 import { getCredentials, registerOrGetUser, type Credential, type User } from '../lib/api';
 import { useMintCredential } from '../hooks/useMintCredential';
-import { useInitializeAdmin, useRegisterIssuer, useRevokeIssuer } from '../hooks/useAdminActions';
+import { useInitializeAdmin, useRegisterIssuer, useRevokeIssuer, useAddAdmin } from '../hooks/useAdminActions';
 import { useIpfsMetadata } from '../hooks/useIpfsMetadata';
 import { CredentialModal } from '../components/CredentialModal';
 import { useToast } from '../components/ToastContext';
+import { usePortfolio } from '../hooks/usePortfolio';
+import { TagFilter } from '../components/TagFilter';
 
 const Dashboard = () => {
     const { connected, publicKey } = useWallet();
@@ -20,6 +22,12 @@ const Dashboard = () => {
     const [user, setUser] = useState<User | null>(null);
     const [loadingCredentials, setLoadingCredentials] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [filterTag, setFilterTag] = useState<string>('All');
+
+    // Portfolio Sharing State
+    const [isSharingMode, setIsSharingMode] = useState(false);
+    const [selectedSkills, setSelectedSkills] = useState<string[]>([]); // Array of credential IDs
+    const [showPortfolioModal, setShowPortfolioModal] = useState(false);
 
     // Auto-register user on wallet connect
     useEffect(() => {
@@ -126,10 +134,17 @@ const Dashboard = () => {
             {/* Content */}
             {activeTab === 'credentials' && (
                 <CredentialList
-                    credentials={credentials}
+                    credentials={credentials.filter(c => filterTag === 'All' || c.tag === filterTag)}
                     loading={loadingCredentials}
                     onRefresh={fetchCredentials}
                     setSelectedCredential={setSelectedCredential}
+                    isSharingMode={isSharingMode}
+                    setIsSharingMode={setIsSharingMode}
+                    selectedSkills={selectedSkills}
+                    setSelectedSkills={setSelectedSkills}
+                    onOpenPortfolioModal={() => setShowPortfolioModal(true)}
+                    activeFilter={filterTag}
+                    onFilterChange={setFilterTag}
                 />
             )}
             {activeTab === 'issue' && (
@@ -139,11 +154,24 @@ const Dashboard = () => {
                 <AdminPanel />
             )}
 
-            {/* Modal */}
+            {/* Shared Components */}
             <CredentialModal
                 credential={selectedCredential}
                 onClose={() => setSelectedCredential(null)}
             />
+
+            {showPortfolioModal && (
+                <PortfolioModal 
+                    skills={credentials.filter(c => selectedSkills.includes(c._id))}
+                    onClose={() => setShowPortfolioModal(false)}
+                    onSuccess={() => {
+                        setShowPortfolioModal(false);
+                        setIsSharingMode(false);
+                        setSelectedSkills([]);
+                        fetchCredentials();
+                    }}
+                />
+            )}
         </div>
     );
 };
@@ -161,28 +189,85 @@ const TabPill = ({ label, icon, active, onClick }: { label: string; icon?: React
     </button>
 );
 
+
 // ─── My Credentials ──────────────────────────────────────────────────────────
 
-const CredentialList = ({ credentials, loading, onRefresh, setSelectedCredential }: {
+const CredentialList = ({ 
+    credentials, 
+    loading, 
+    onRefresh, 
+    setSelectedCredential,
+    isSharingMode,
+    setIsSharingMode,
+    selectedSkills,
+    setSelectedSkills,
+    onOpenPortfolioModal,
+    activeFilter,
+    onFilterChange,
+}: {
     credentials: Credential[];
     loading: boolean;
     onRefresh: () => void;
     setSelectedCredential: (credential: Credential | null) => void;
+    isSharingMode: boolean;
+    setIsSharingMode: (val: boolean) => void;
+    selectedSkills: string[];
+    setSelectedSkills: React.Dispatch<React.SetStateAction<string[]>>;
+    onOpenPortfolioModal: () => void;
+    activeFilter: string;
+    onFilterChange: (tag: string) => void;
 }) => (
     <div>
+        <TagFilter activeFilter={activeFilter} onFilterChange={onFilterChange} />
         <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-ink">
-                {credentials.length > 0 ? `${credentials.length} Credential${credentials.length > 1 ? 's' : ''}` : 'Credentials'}
-            </h2>
-            <button
-                onClick={onRefresh}
-                disabled={loading}
-                className="flex items-center gap-1.5 text-sm text-muted hover:text-ink transition-colors font-medium"
-            >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                Refresh
-            </button>
+            <div className="flex items-center gap-4">
+                <h2 className="text-xl font-bold text-ink">
+                    {credentials.length > 0 ? `${credentials.length} Credential${credentials.length > 1 ? 's' : ''}` : 'Credentials'}
+                </h2>
+                {credentials.length > 0 && (
+                    <button 
+                        onClick={() => {
+                            if (isSharingMode) setSelectedSkills([]);
+                            setIsSharingMode(!isSharingMode);
+                        }}
+                        className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full transition-all ${
+                            isSharingMode ? 'bg-ink text-white' : 'bg-amber/20 text-ink hover:bg-amber/30'
+                        }`}
+                    >
+                        <Share2 className="w-3.5 h-3.5" />
+                        {isSharingMode ? 'Cancel Sharing' : 'Share Portfolio'}
+                    </button>
+                )}
+            </div>
+            <div className="flex items-center gap-4">
+                {isSharingMode && (
+                    <button 
+                        onClick={onOpenPortfolioModal}
+                        disabled={selectedSkills.length === 0}
+                        className="btn-primary py-1.5 px-4 text-xs disabled:opacity-50"
+                    >
+                        Create Portfolio ({selectedSkills.length})
+                    </button>
+                )}
+                <button
+                    onClick={onRefresh}
+                    disabled={loading}
+                    className="flex items-center gap-1.5 text-sm text-muted hover:text-ink transition-colors font-medium"
+                >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                    Refresh
+                </button>
+            </div>
         </div>
+
+        {isSharingMode && (
+            <div className="mb-6 p-4 rounded-2xl bg-amber/10 border border-amber/30 flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 text-ink shrink-0" />
+                <p className="text-sm text-ink font-medium">
+                    Select up to 10 credentials to share with an employer. Shared links are time-limited.
+                </p>
+            </div>
+        )}
 
         {loading ? (
             <div className="flex items-center justify-center py-24">
@@ -203,7 +288,19 @@ const CredentialList = ({ credentials, loading, onRefresh, setSelectedCredential
                         key={c._id}
                         credential={c}
                         amber={i % 3 === 1}
-                        onClick={() => setSelectedCredential(c)}
+                        onClick={() => {
+                            if (isSharingMode) {
+                                if (selectedSkills.includes(c._id)) {
+                                    setSelectedSkills(prev => prev.filter(id => id !== c._id));
+                                } else if (selectedSkills.length < 10) {
+                                    setSelectedSkills(prev => [...prev, c._id]);
+                                }
+                            } else {
+                                setSelectedCredential(c);
+                            }
+                        }}
+                        isSelected={selectedSkills.includes(c._id)}
+                        isSharingMode={isSharingMode}
                     />
                 ))}
             </div>
@@ -211,14 +308,35 @@ const CredentialList = ({ credentials, loading, onRefresh, setSelectedCredential
     </div>
 );
 
-const CredentialCard = ({ credential, amber, onClick }: { credential: Credential; amber: boolean; onClick: () => void }) => {
+const CredentialCard = ({ 
+    credential, 
+    amber, 
+    onClick, 
+    isSelected, 
+    isSharingMode 
+}: { 
+    credential: Credential; 
+    amber: boolean; 
+    onClick: () => void; 
+    isSelected?: boolean;
+    isSharingMode?: boolean;
+}) => {
     const { metadata, loading } = useIpfsMetadata(credential.metadataUri);
 
     return (
         <div
             onClick={onClick}
-            className={`cursor-pointer rounded-4xl p-6 flex flex-col justify-between min-h-[16rem] transition-all hover:-translate-y-1 duration-200 ${amber ? 'bg-amber' : 'surface-card'} border border-transparent hover:border-ink/10 shadow-sm hover:shadow-md`}
+            className={`cursor-pointer rounded-4xl p-6 flex flex-col justify-between min-h-[16rem] transition-all hover:-translate-y-1 duration-200 border-2 ${
+                isSelected ? 'border-ink shadow-lg ring-4 ring-ink/10' : 'border-transparent'
+            } ${amber ? 'bg-amber' : 'surface-card'} shadow-sm hover:shadow-md relative`}
         >
+            {isSharingMode && (
+                <div className={`absolute top-4 right-4 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                    isSelected ? 'bg-ink border-ink' : 'bg-white/50 border-ink/20'
+                }`}>
+                    {isSelected && <Check className="w-4 h-4 text-white" />}
+                </div>
+            )}
             <div>
                 {/* Header: Image or Initial */}
                 <div className="flex items-start justify-between mb-4">
@@ -248,14 +366,16 @@ const CredentialCard = ({ credential, amber, onClick }: { credential: Credential
                         <h3 className="font-black text-xl tracking-tightest text-ink leading-tight mb-2 line-clamp-2">
                             {metadata?.name || credential.skillId}
                         </h3>
+                        {credential.tag && (
+                            <span className="inline-block px-2 py-0.5 rounded-full bg-ink/10 text-[10px] font-black uppercase tracking-widest text-ink mb-3">
+                                {credential.tag}
+                            </span>
+                        )}
                         {metadata?.description && (
                             <p className={`text-sm line-clamp-2 mb-3 leading-relaxed ${amber ? 'text-ink/70' : 'text-muted'}`}>
                                 {metadata.description}
                             </p>
                         )}
-                        <p className={`text-xs font-mono mt-auto ${amber ? 'text-ink/60' : 'text-muted'}`}>
-                            Issuer: {credential.issuerWallet.slice(0, 6)}...{credential.issuerWallet.slice(-4)}
-                        </p>
                     </>
                 )}
             </div>
@@ -265,13 +385,132 @@ const CredentialCard = ({ credential, amber, onClick }: { credential: Credential
                 <span className={`text-xs font-medium ${amber ? 'text-ink/60' : 'text-muted'}`}>
                     {new Date(credential.issuedAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                 </span>
-                <a
-                    href={`https://explorer.solana.com/tx/${credential.txHash}?cluster=devnet`}
-                    target="_blank" rel="noreferrer"
-                    className="flex items-center gap-1.5 text-xs font-bold hover:opacity-70 transition-opacity text-ink bg-ink/5 px-2.5 py-1 rounded-lg"
+                {!isSharingMode && (
+                    <a
+                        href={`https://explorer.solana.com/tx/${credential.txHash}?cluster=devnet`}
+                        target="_blank" rel="noreferrer"
+                        className="flex items-center gap-1.5 text-xs font-bold hover:opacity-70 transition-opacity text-ink bg-ink/5 px-2.5 py-1 rounded-lg"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        View TX <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// ─── Portfolio Modal ─────────────────────────────────────────────────────────
+
+const PortfolioModal = ({ skills, onClose, onSuccess }: { 
+    skills: Credential[]; 
+    onClose: () => void;
+    onSuccess: () => void;
+}) => {
+    const { createPortfolio, status, error } = usePortfolio();
+    const [employer, setEmployer] = useState('');
+    const [duration, setDuration] = useState(86400); // Default 1 day
+    const [portfolioUrl, setPortfolioUrl] = useState<string | null>(null);
+
+    const handleCreate = async () => {
+        try {
+            const { PublicKey } = await import('@solana/web3.js');
+            const { PROGRAM_ID: PID } = await import('../lib/idl');
+            const programId = new PublicKey(PID);
+
+            const encoder = new TextEncoder();
+            const credentialPDAs = skills.map(s => {
+                const [pda] = PublicKey.findProgramAddressSync(
+                    [
+                        encoder.encode('credential'),
+                        new PublicKey(s.userWallet).toBytes(),
+                        encoder.encode(s.skillId).slice(0, 32)
+                    ],
+                    programId
+                );
+                return pda.toBase58();
+            });
+
+            const result = await createPortfolio({
+                employerWallet: employer,
+                skills: credentialPDAs,
+                durationSeconds: duration
+            });
+            
+            if (result) {
+                setPortfolioUrl(`${window.location.origin}/portfolio/${result.portfolioPDA}`);
+            }
+        } catch (err) {
+            console.error('Failed to derive PDAs:', err);
+        }
+    };
+
+    if (portfolioUrl) {
+        return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-ink/20 backdrop-blur-sm" onClick={onClose} />
+                <div className="relative w-full max-w-md bg-white rounded-[2rem] p-8 shadow-2xl text-center">
+                    <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Check className="w-10 h-10 text-green-600" />
+                    </div>
+                    <h2 className="text-3xl font-black text-ink mb-2">Portfolio Created!</h2>
+                    <p className="text-muted mb-8 text-sm">Share this link with the employer. It will expire in {duration / 3600} hours.</p>
+                    
+                    <div className="bg-cream border border-border rounded-2xl p-4 flex items-center justify-between gap-3 mb-8">
+                        <p className="text-xs font-mono text-ink truncate flex-1">{portfolioUrl}</p>
+                        <button 
+                            onClick={() => navigator.clipboard.writeText(portfolioUrl)}
+                            className="bg-ink text-white p-2 rounded-xl"
+                        >
+                            <Copy className="w-4 h-4" />
+                        </button>
+                    </div>
+                    
+                    <button onClick={onSuccess} className="btn-primary w-full justify-center">Done</button>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-ink/20 backdrop-blur-sm" onClick={onClose} />
+            <div className="relative w-full max-w-md bg-white rounded-[2rem] p-8 shadow-2xl">
+                <button onClick={onClose} className="absolute top-6 right-6 text-muted hover:text-ink">
+                    <XCircle className="w-6 h-6" />
+                </button>
+                
+                <h2 className="text-2xl font-black text-ink mb-1">Create Portfolio</h2>
+                <p className="text-muted text-sm mb-6">Sharing {skills.length} selected credentials.</p>
+
+                <div className="space-y-4 mb-8">
+                    <Field label="Employer Wallet Address" placeholder="Who can view this?" value={employer} onChange={setEmployer} />
+                    
+                    <div>
+                        <label className="text-sm font-semibold text-ink block mb-2">Access Duration</label>
+                        <select 
+                            value={duration} 
+                            onChange={(e) => setDuration(parseInt(e.target.value))}
+                            className="w-full bg-card border border-border rounded-2xl px-4 py-3 text-ink text-sm focus:outline-none focus:border-ink transition-colors"
+                        >
+                            <option value={3600}>1 Hour</option>
+                            <option value={86400}>24 Hours</option>
+                            <option value={604800}>7 Days</option>
+                            <option value={2592000}>30 Days</option>
+                        </select>
+                    </div>
+                </div>
+
+                {error && <p className="text-red-600 text-xs mb-4">{error}</p>}
+
+                <button 
+                    onClick={handleCreate} 
+                    disabled={status === 'pending' || !employer}
+                    className="btn-primary w-full justify-center py-4"
                 >
-                    View TX <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                    {status === 'pending' ? <Loader2 className="w-5 h-5 animate-spin" /> : <Lock className="w-4 h-4" />}
+                    Lock & Share On-Chain
+                </button>
             </div>
         </div>
     );
@@ -282,7 +521,13 @@ const CredentialCard = ({ credential, amber, onClick }: { credential: Credential
 const IssueCredentialForm = ({ onSuccess }: { onSuccess: () => void }) => {
     const { showToast } = useToast();
     const { mint, status, error, reset } = useMintCredential();
-    const [form, setForm] = useState({ recipientWallet: '', credentialName: '', description: '', skillId: '' });
+    const [form, setForm] = useState({ 
+        recipientWallet: '', 
+        credentialName: '', 
+        description: '', 
+        skillId: '',
+        tag: 'General'
+    });
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -296,7 +541,7 @@ const IssueCredentialForm = ({ onSuccess }: { onSuccess: () => void }) => {
             showToast('Credential minted securely on-chain! 🎉', 'success');
             onSuccess();
             reset();
-            setForm({ recipientWallet: '', credentialName: '', description: '', skillId: '' });
+            setForm({ recipientWallet: '', credentialName: '', description: '', skillId: '', tag: 'General' });
         } else if (status === 'error') {
             showToast(error || 'Failed to mint credential', 'error');
             reset();
@@ -329,6 +574,36 @@ const IssueCredentialForm = ({ onSuccess }: { onSuccess: () => void }) => {
                         onChange={(v) => setForm({ ...form, credentialName: v })} required />
                     <Field label="Skill ID" placeholder="e.g. rust-dev (on-chain seed)" value={form.skillId}
                         onChange={(v) => setForm({ ...form, skillId: v.toLowerCase().replace(/\s+/g, '-') })} required />
+                    
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-semibold text-ink">Skill Tag</label>
+                        <select
+                            value={['Frontend', 'Backend', 'Fullstack', 'DevOps', 'Mobile', 'Web3', 'Design', 'Data Science'].includes(form.tag) ? form.tag : 'Other'}
+                            onChange={(e) => {
+                                if (e.target.value !== 'Other') {
+                                    setForm({ ...form, tag: e.target.value });
+                                } else {
+                                    setForm({ ...form, tag: '' });
+                                }
+                            }}
+                            className="w-full bg-card border border-border rounded-2xl px-4 py-3 text-ink text-sm focus:outline-none focus:border-ink transition-colors"
+                        >
+                            {['Frontend', 'Backend', 'Fullstack', 'DevOps', 'Mobile', 'Web3', 'Design', 'Data Science', 'Other'].map(tag => (
+                                <option key={tag} value={tag}>{tag}</option>
+                            ))}
+                        </select>
+                        {(!['Frontend', 'Backend', 'Fullstack', 'DevOps', 'Mobile', 'Web3', 'Design', 'Data Science'].includes(form.tag)) && (
+                            <input
+                                type="text"
+                                placeholder="Enter custom tag"
+                                value={form.tag}
+                                onChange={(e) => setForm({ ...form, tag: e.target.value })}
+                                required
+                                className="w-full mt-2 bg-card border border-border rounded-2xl px-4 py-3 text-ink text-sm placeholder:text-muted focus:outline-none focus:border-ink transition-colors"
+                            />
+                        )}
+                    </div>
+
                     <Field label="Description" placeholder="Brief description" value={form.description}
                         onChange={(v) => setForm({ ...form, description: v })} />
 
@@ -353,7 +628,9 @@ const AdminPanel = () => {
     const { initializeAdmin, status: initStatus, error: initError, reset: initReset } = useInitializeAdmin();
     const { registerIssuer, status: regStatus, error: regError, reset: regReset } = useRegisterIssuer();
     const { revokeIssuer, status: revStatus, error: revError, reset: revReset } = useRevokeIssuer();
+    const { addAdmin, status: addAdminStatus, error: addAdminError, reset: addAdminReset } = useAddAdmin();
     const [issuerInput, setIssuerInput] = useState('');
+    const [adminInput, setAdminInput] = useState('');
     const [issuers, setIssuers] = useState<{ _id: string; wallet: string; createdAt: string }[]>([]);
     const [loadingIssuers, setLoadingIssuers] = useState(false);
     const [isAdminInitialized, setIsAdminInitialized] = useState<boolean | null>(null);
@@ -385,6 +662,12 @@ const AdminPanel = () => {
 
     // Watch revoke status
     useEffect(() => {
+        if (regStatus === 'success') { // Fix for previous potential issue
+             // Logic
+        }
+    }, [regStatus]);
+
+    useEffect(() => {
         if (revStatus === 'success') {
             showToast('Issuer revoked successfully.', 'success');
             revReset();
@@ -397,14 +680,26 @@ const AdminPanel = () => {
         }
     }, [revStatus, revError, revReset, showToast]);
 
+    // Watch add admin status
+    useEffect(() => {
+        if (addAdminStatus === 'success') {
+            showToast('New admin authorized successfully! 👑', 'success');
+            addAdminReset();
+            setAdminInput('');
+        } else if (addAdminStatus === 'error') {
+            showToast(addAdminError || 'Failed to add admin', 'error');
+            addAdminReset();
+        }
+    }, [addAdminStatus, addAdminError, addAdminReset, showToast]);
+
     useEffect(() => {
         const checkAdmin = async () => {
             try {
                 const { Connection, PublicKey } = await import('@solana/web3.js');
-                const { PROGRAM_ID } = await import('../lib/idl');
+                const { PROGRAM_ID: PID } = await import('../lib/idl');
                 const connection = new Connection('https://api.devnet.solana.com');
-                const programId = new PublicKey(PROGRAM_ID);
-                const [adminStatePDA] = PublicKey.findProgramAddressSync([Buffer.from('admin')], programId);
+                const programId = new PublicKey(PID);
+                const [adminStatePDA] = PublicKey.findProgramAddressSync([new TextEncoder().encode('admin')], programId);
                 const accountInfo = await connection.getAccountInfo(adminStatePDA);
                 setIsAdminInitialized(accountInfo !== null);
             } catch (e) { 
@@ -439,6 +734,13 @@ const AdminPanel = () => {
         await revokeIssuer(wallet);
     };
 
+    const handleAddAdmin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!adminInput.trim()) return;
+        showToast('Authorizing new admin...', 'loading');
+        await addAdmin(adminInput.trim());
+    };
+
     return (
         <div className="space-y-10 max-w-2xl">
             {/* Initialize Admin */}
@@ -468,6 +770,36 @@ const AdminPanel = () => {
                 <p className="text-xs text-muted mt-3 text-center">
                     ⚠️ If admin is already initialized, this transaction will fail — that's expected.
                 </p>
+            </section>
+            )}
+
+            {/* Authorize Multi-Admin */}
+            {isAdminInitialized === true && (
+            <section className="surface-card rounded-4xl p-8">
+                <div className="flex items-center gap-3 mb-6">
+                    <div className="w-9 h-9 rounded-full bg-amber flex items-center justify-center">
+                        <Crown className="w-4 h-4 text-ink" />
+                    </div>
+                    <div>
+                        <h3 className="font-black text-lg text-ink">Add Multi-Admin</h3>
+                        <p className="text-xs text-muted">Grant another wallet full administrative access to this program.</p>
+                    </div>
+                </div>
+
+                <form onSubmit={handleAddAdmin} className="flex gap-3">
+                    <input
+                        type="text"
+                        placeholder="New admin wallet address"
+                        value={adminInput}
+                        onChange={(e) => setAdminInput(e.target.value)}
+                        required
+                        className="flex-1 bg-cream border border-border rounded-2xl px-4 py-3 text-ink text-sm placeholder:text-muted focus:outline-none focus:border-ink transition-colors font-mono"
+                    />
+                    <button type="submit" disabled={addAdminStatus === 'pending'} className="btn-primary px-6 py-3 shrink-0">
+                        {addAdminStatus === 'pending' ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+                        Add Admin
+                    </button>
+                </form>
             </section>
             )}
 

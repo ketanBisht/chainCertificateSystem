@@ -1,12 +1,3 @@
-/**
- * Anchor IDL for the skills_on_chain program.
- * Program ID: 9epZrp6UCR3pbTcZDhJW3qLZn4p5pqoxvRVxvQmvvezk
- * Deployed: Solana Devnet — March 2026
- *
- * This IDL mirrors the Rust program structure and is used by @coral-xyz/anchor
- * to build typed instructions on the client side.
- */
-
 export const IDL = {
     version: '0.1.0',
     name: 'skills_on_chain',
@@ -19,6 +10,16 @@ export const IDL = {
                 { name: 'systemProgram', isMut: false, isSigner: false },
             ],
             args: [],
+        },
+        {
+            name: 'addAdmin',
+            accounts: [
+                { name: 'adminState', isMut: true, isSigner: false },
+                { name: 'admin', isMut: false, isSigner: true },
+            ],
+            args: [
+                { name: 'newAdmin', type: 'publicKey' },
+            ],
         },
         {
             name: 'registerIssuer',
@@ -53,19 +54,34 @@ export const IDL = {
             args: [
                 { name: 'metadataUri', type: 'string' },
                 { name: 'skillId', type: 'string' },
+                { name: 'tag', type: 'string' },
+            ],
+        },
+        {
+            name: 'createPortfolio',
+            accounts: [
+                { name: 'user', isMut: true, isSigner: true },
+                { name: 'portfolio', isMut: true, isSigner: false },
+                { name: 'systemProgram', isMut: false, isSigner: false },
+            ],
+            args: [
+                { name: '_portfolioId', type: 'string' },
+                { name: 'employer', type: 'publicKey' },
+                { name: 'skills', type: { vec: 'publicKey' } },
+                { name: 'durationSeconds', type: 'i64' },
             ],
         },
     ],
     accounts: [
         {
-            name: 'AdminState',
+            name: 'adminState',
             type: {
                 kind: 'struct',
-                fields: [{ name: 'admin', type: 'publicKey' }],
+                fields: [{ name: 'admins', type: { vec: 'publicKey' } }],
             },
         },
         {
-            name: 'IssuerState',
+            name: 'issuerState',
             type: {
                 kind: 'struct',
                 fields: [
@@ -75,7 +91,7 @@ export const IDL = {
             },
         },
         {
-            name: 'Credential',
+            name: 'credential',
             type: {
                 kind: 'struct',
                 fields: [
@@ -83,7 +99,21 @@ export const IDL = {
                     { name: 'issuer', type: 'publicKey' },
                     { name: 'metadataUri', type: 'string' },
                     { name: 'skillId', type: 'string' },
+                    { name: 'tag', type: 'string' },
                     { name: 'issuedAt', type: 'i64' },
+                ],
+            },
+        },
+        {
+            name: 'portfolio',
+            type: {
+                kind: 'struct',
+                fields: [
+                    { name: 'user', type: 'publicKey' },
+                    { name: 'employer', type: 'publicKey' },
+                    { name: 'skills', type: { vec: 'publicKey' } },
+                    { name: 'createdAt', type: 'i64' },
+                    { name: 'expiresAt', type: 'i64' },
                 ],
             },
         },
@@ -99,7 +129,27 @@ export const IDL = {
             name: 'IssuerAlreadyRevoked',
             msg: 'Issuer is already revoked.',
         },
+        {
+            code: 6002,
+            name: 'TooManySkills',
+            msg: 'Cannot share more than 10 skills.',
+        },
+        {
+            code: 6003,
+            name: 'NotAnAdmin',
+            msg: 'The signer is not an authorized admin.',
+        },
+        {
+            code: 6004,
+            name: 'TooManyAdmins',
+            msg: 'Admin list is full.',
+        },
+        {
+            code: 6005,
+            name: 'AdminAlreadyExists',
+            msg: 'This wallet is already an admin.',
+        },
     ],
 } as const;
 
-export const PROGRAM_ID = (typeof process !== 'undefined' ? process.env.VITE_PROGRAM_ID : (import.meta as any).env?.VITE_PROGRAM_ID) || '6k7epNDuEU7YW5rqR6bsd9y1nSxmm136FYTphjMNmynY';
+export const PROGRAM_ID = (typeof process !== 'undefined' ? process.env.VITE_PROGRAM_ID : (import.meta as any).env?.VITE_PROGRAM_ID) || '2WQ3zorFekQHrTqpzutL8rvxKjPaFNuEHjCmrtvZMb9m';

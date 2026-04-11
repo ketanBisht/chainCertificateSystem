@@ -10,6 +10,7 @@ export interface Credential {
     issuerWallet: string;
     userWallet: string;
     skillId: string;
+    tag: string;
     metadataUri: string;
     issuedAt: string;
 }
@@ -57,6 +58,7 @@ export async function logCredential(params: {
     userWallet: string;
     skillId: string;
     metadataUri: string;
+    tag: string;
 }): Promise<Credential> {
     const { data } = await api.post<Credential>('/api/credentials/log', params);
     return data;

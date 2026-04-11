@@ -6,14 +6,16 @@ import { PROGRAM_ID } from '../lib/idl';
 import { useIpfsMetadata } from '../hooks/useIpfsMetadata';
 import { CredentialModal } from '../components/CredentialModal';
 import { useConnection } from '@solana/wallet-adapter-react';
+import { TagFilter } from '../components/TagFilter';
 
 // ─── On-chain PDA lookup ─────────────────────────────────────────────────────
 
 async function checkOnChain(userWallet: string, skillId: string, connection: Connection): Promise<boolean> {
     try {
         const programId = new PublicKey(PROGRAM_ID);
+        const encoder = new TextEncoder();
         const [credentialPDA] = PublicKey.findProgramAddressSync(
-            [Buffer.from('credential'), new PublicKey(userWallet).toBuffer(), Buffer.from(skillId, 'utf8')],
+            [encoder.encode('credential'), new PublicKey(userWallet).toBytes(), encoder.encode(skillId).slice(0, 32)],
             programId
         );
         const info = await connection.getAccountInfo(credentialPDA);
@@ -33,6 +35,7 @@ const Verify = () => {
     const [error, setError] = useState<string | null>(null);
     const [searched, setSearched] = useState(false);
     const [selectedCredential, setSelectedCredential] = useState<Credential | null>(null);
+    const [filterTag, setFilterTag] = useState('All');
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -120,9 +123,10 @@ const Verify = () => {
                                 {searchedWallet.slice(0, 12)}...{searchedWallet.slice(-8)}
                             </p>
                         </div>
+                        <TagFilter activeFilter={filterTag} onFilterChange={setFilterTag} />
                     </div>
 
-                    {credentials.length === 0 ? (
+                    {credentials.filter(c => filterTag === 'All' || c.tag === filterTag).length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 text-center">
                             <div className="w-16 h-16 rounded-4xl bg-border/50 flex items-center justify-center mb-5">
                                 <ShieldCheck className="w-7 h-7 text-muted" />
@@ -134,7 +138,9 @@ const Verify = () => {
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                            {credentials.map((c) => (
+                            {credentials
+                                .filter(c => filterTag === 'All' || c.tag === filterTag)
+                                .map((c) => (
                                 <VerifyCard
                                     key={c._id}
                                     credential={c}

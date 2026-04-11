@@ -54,6 +54,7 @@ const CredentialSchema = new mongoose.Schema({
     issuerWallet: { type: String, required: true },
     userWallet: { type: String, required: true },
     skillId: { type: String, required: true },
+    tag: { type: String, default: 'General' },
     metadataUri: { type: String, required: true },
     issuedAt: { type: Date, default: Date.now },
 });
@@ -238,12 +239,12 @@ app.post('/api/metadata/upload', async (req, res) => {
 
 // Log a credential issuance (called after on-chain mint succeeds)
 app.post('/api/credentials/log', async (req, res) => {
-    const { txHash, issuerWallet, userWallet, skillId, metadataUri } = req.body;
+    const { txHash, issuerWallet, userWallet, skillId, metadataUri, tag } = req.body;
     if (!txHash || !issuerWallet || !userWallet || !skillId || !metadataUri) {
         return res.status(400).json({ error: 'All fields are required' });
     }
     try {
-        const credential = await Credential.create({ txHash, issuerWallet, userWallet, skillId, metadataUri });
+        const credential = await Credential.create({ txHash, issuerWallet, userWallet, skillId, metadataUri, tag: tag || 'General' });
         res.json(credential);
     } catch (error: any) {
         if (error.code === 11000) {

@@ -10,6 +10,7 @@ export interface MintParams {
     credentialName: string;
     description: string;
     skillId: string;
+    tag: string;
 }
 
 export type MintStatus = 'idle' | 'uploading' | 'minting' | 'logging' | 'success' | 'error';
@@ -56,20 +57,21 @@ export function useMintCredential() {
             const issuerPubkey = wallet.publicKey;
             const userPubkey = new PublicKey(params.recipientWallet);
 
+            const encoder = new TextEncoder();
             // Derive PDAs
             const [issuerStatePDA] = PublicKey.findProgramAddressSync(
-                [Buffer.from('issuer'), issuerPubkey.toBuffer()],
+                [encoder.encode('issuer'), issuerPubkey.toBytes()],
                 programId
             );
 
-            const skillIdBytes = Buffer.from(params.skillId, 'utf8').slice(0, 32);
+            const skillIdBytes = encoder.encode(params.skillId).slice(0, 32);
             const [credentialPDA] = PublicKey.findProgramAddressSync(
-                [Buffer.from('credential'), userPubkey.toBuffer(), skillIdBytes],
+                [encoder.encode('credential'), userPubkey.toBytes(), skillIdBytes],
                 programId
             );
 
             const tx = await program.methods
-                .mintCredential(uri, params.skillId)
+                .mintCredential(uri, params.skillId, params.tag)
                 .accounts({
                     signer: issuerPubkey,
                     issuerState: issuerStatePDA,
@@ -89,6 +91,7 @@ export function useMintCredential() {
                 userWallet: params.recipientWallet,
                 skillId: params.skillId,
                 metadataUri: uri,
+                tag: params.tag,
             });
 
             setStatus('success');

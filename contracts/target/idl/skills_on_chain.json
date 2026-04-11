@@ -1,10 +1,9 @@
 {
-  "address": "HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M",
+  "address": "2WQ3zorFekQHrTqpzutL8rvxKjPaFNuEHjCmrtvZMb9m",
   "metadata": {
     "name": "skills_on_chain",
     "version": "0.1.0",
-    "spec": "0.3.0",
-    "serializer": "borsh"
+    "spec": "0.3.0"
   },
   "instructions": [
     {
@@ -22,8 +21,7 @@
       "accounts": [
         {
           "name": "adminState",
-          "writable": true,
-          "signer": false
+          "writable": true
         },
         {
           "name": "signer",
@@ -31,9 +29,7 @@
           "signer": true
         },
         {
-          "name": "systemProgram",
-          "writable": false,
-          "signer": false
+          "name": "systemProgram"
         }
       ],
       "args": []
@@ -52,9 +48,7 @@
       ],
       "accounts": [
         {
-          "name": "adminState",
-          "writable": false,
-          "signer": false
+          "name": "adminState"
         },
         {
           "name": "admin",
@@ -62,19 +56,14 @@
           "signer": true
         },
         {
-          "name": "issuer",
-          "writable": false,
-          "signer": false
+          "name": "issuer"
         },
         {
           "name": "issuerState",
-          "writable": true,
-          "signer": false
+          "writable": true
         },
         {
-          "name": "systemProgram",
-          "writable": false,
-          "signer": false
+          "name": "systemProgram"
         }
       ],
       "args": []
@@ -93,9 +82,7 @@
       ],
       "accounts": [
         {
-          "name": "adminState",
-          "writable": false,
-          "signer": false
+          "name": "adminState"
         },
         {
           "name": "admin",
@@ -103,14 +90,11 @@
           "signer": true
         },
         {
-          "name": "issuer",
-          "writable": false,
-          "signer": false
+          "name": "issuer"
         },
         {
           "name": "issuerState",
-          "writable": true,
-          "signer": false
+          "writable": true
         }
       ],
       "args": []
@@ -134,24 +118,17 @@
           "signer": true
         },
         {
-          "name": "issuerState",
-          "writable": false,
-          "signer": false
+          "name": "issuerState"
         },
         {
-          "name": "user",
-          "writable": false,
-          "signer": false
+          "name": "user"
         },
         {
           "name": "credential",
-          "writable": true,
-          "signer": false
+          "writable": true
         },
         {
-          "name": "systemProgram",
-          "writable": false,
-          "signer": false
+          "name": "systemProgram"
         }
       ],
       "args": [
@@ -162,13 +139,64 @@
         {
           "name": "skillId",
           "type": "string"
+        },
+        {
+          "name": "tag",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "createPortfolio",
+      "discriminator": [
+        54,
+        26,
+        137,
+        113,
+        59,
+        182,
+        53,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "portfolio",
+          "writable": true
+        },
+        {
+          "name": "systemProgram"
+        }
+      ],
+      "args": [
+        {
+          "name": "_portfolioId",
+          "type": "string"
+        },
+        {
+          "name": "employer",
+          "type": "pubkey"
+        },
+        {
+          "name": "skills",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "durationSeconds",
+          "type": "i64"
         }
       ]
     }
   ],
   "accounts": [
     {
-      "name": "AdminState",
+      "name": "adminState",
       "discriminator": [
         190,
         42,
@@ -181,7 +209,7 @@
       ]
     },
     {
-      "name": "IssuerState",
+      "name": "issuerState",
       "discriminator": [
         29,
         150,
@@ -194,7 +222,7 @@
       ]
     },
     {
-      "name": "Credential",
+      "name": "credential",
       "discriminator": [
         145,
         44,
@@ -205,11 +233,41 @@
         100,
         135
       ]
+    },
+    {
+      "name": "portfolio",
+      "discriminator": [
+        94,
+        158,
+        71,
+        245,
+        122,
+        102,
+        110,
+        225
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "UnauthorizedIssuer",
+      "msg": "Issuer is not authorized or active."
+    },
+    {
+      "code": 6001,
+      "name": "IssuerAlreadyRevoked",
+      "msg": "Issuer is already revoked."
+    },
+    {
+      "code": 6002,
+      "name": "TooManySkills",
+      "msg": "Cannot share more than 10 skills."
     }
   ],
   "types": [
     {
-      "name": "AdminState",
+      "name": "adminState",
       "type": {
         "kind": "struct",
         "fields": [
@@ -221,7 +279,7 @@
       }
     },
     {
-      "name": "IssuerState",
+      "name": "issuerState",
       "type": {
         "kind": "struct",
         "fields": [
@@ -237,7 +295,7 @@
       }
     },
     {
-      "name": "Credential",
+      "name": "credential",
       "type": {
         "kind": "struct",
         "fields": [
@@ -258,23 +316,45 @@
             "type": "string"
           },
           {
+            "name": "tag",
+            "type": "string"
+          },
+          {
             "name": "issuedAt",
             "type": "i64"
           }
         ]
       }
-    }
-  ],
-  "errors": [
-    {
-      "code": 6000,
-      "name": "UnauthorizedIssuer",
-      "msg": "Issuer is not authorized or active."
     },
     {
-      "code": 6001,
-      "name": "IssuerAlreadyRevoked",
-      "msg": "Issuer is already revoked."
+      "name": "portfolio",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "employer",
+            "type": "pubkey"
+          },
+          {
+            "name": "skills",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "createdAt",
+            "type": "i64"
+          },
+          {
+            "name": "expiresAt",
+            "type": "i64"
+          }
+        ]
+      }
     }
   ]
 }

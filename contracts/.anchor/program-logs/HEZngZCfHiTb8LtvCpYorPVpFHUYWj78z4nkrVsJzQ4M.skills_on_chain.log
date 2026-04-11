@@ -1,0 +1,128 @@
+Streaming transaction logs mentioning HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M. Confirmed commitment
+Transaction executed in slot 3:
+  Signature: 2DjfR6BMA63YXCamcPamWLSErsDT1V8VAVDRyZ2WxwvcG3BPGEcoZEqDgSo8aBffjricFuciBXohsKmKn1Y5opEk
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: InitializeAdmin
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 6565 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 4:
+  Signature: 2DjfR6BMA63YXCamcPamWLSErsDT1V8VAVDRyZ2WxwvcG3BPGEcoZEqDgSo8aBffjricFuciBXohsKmKn1Y5opEk
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: InitializeAdmin
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 6565 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 4:
+  Signature: PiRQBcEhGeuJD94CfLeDSRzwtUMu1yJFnAi9RDqvGXVoK8DhhENEi3k4ZrNReQ3aNdhU9t1Wm9WNiAUN2fUgZdP
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: RegisterIssuer
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 9045 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 5:
+  Signature: PiRQBcEhGeuJD94CfLeDSRzwtUMu1yJFnAi9RDqvGXVoK8DhhENEi3k4ZrNReQ3aNdhU9t1Wm9WNiAUN2fUgZdP
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: RegisterIssuer
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 9045 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 5:
+  Signature: 459779MKF9sryDcs8MvTgnugNDwRwBEd2a4z3nLBFjZFQcbBd35uphMxK8xgoLSChoTzGduJRtsZbAHNzS9UHvMW
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: MintCredential
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 25330 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 6:
+  Signature: 459779MKF9sryDcs8MvTgnugNDwRwBEd2a4z3nLBFjZFQcbBd35uphMxK8xgoLSChoTzGduJRtsZbAHNzS9UHvMW
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: MintCredential
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 25330 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 6:
+  Signature: 5nftx3PPbnSiDxeasXynFs4Uz3mvzWq5UkaDH1psHotne8k18z6dLorrz2hA9Xd6TdRnrQQdzGi51Xeg7axwwGix
+  Status: Error processing Instruction 0: custom program error: 0xbc4
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: MintCredential
+    Program log: AnchorError caused by account: issuer_state. Error Code: AccountNotInitialized. Error Number: 3012. Error Message: The program expected this account to be already initialized.
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 5086 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M failed: custom program error: 0xbc4
+Transaction executed in slot 6:
+  Signature: bQMDPeLs7K6FPrEyU9z5diiaoF8ccXhDBJYvMJJYUtXDBX7RUwzH1sJFAR3189qgwaskPeFrxBHvZaDFNHyD9Az
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: RevokeIssuer
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 5276 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 7:
+  Signature: bQMDPeLs7K6FPrEyU9z5diiaoF8ccXhDBJYvMJJYUtXDBX7RUwzH1sJFAR3189qgwaskPeFrxBHvZaDFNHyD9Az
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: RevokeIssuer
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 5276 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 7:
+  Signature: 5cyFtLFh9VM37Pejwtk8otKEwFWDhe7mVswz67Xw2Kzh8jTGAQhGb475TRaWH9rcsAvFJcZG3sAZwRrTiBSeJkV9
+  Status: Error processing Instruction 0: custom program error: 0x1770
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: MintCredential
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program log: AnchorError thrown in programs/skills_on_chain/src/lib.rs:35. Error Code: UnauthorizedIssuer. Error Number: 6000. Error Message: Issuer is not authorized or active..
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 14005 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M failed: custom program error: 0x1770
+Transaction executed in slot 7:
+  Signature: 38Row4aXZ797cNvt862zyytp3p1tuY6PBF7idhdLM7aVVPyHr7Ty8h9NpRugsAyaxU3CNagySZTBHUBVBqVRzpoK
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: CreatePortfolio
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 11129 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 8:
+  Signature: 38Row4aXZ797cNvt862zyytp3p1tuY6PBF7idhdLM7aVVPyHr7Ty8h9NpRugsAyaxU3CNagySZTBHUBVBqVRzpoK
+  Status: Ok
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: CreatePortfolio
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 11129 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M success
+Transaction executed in slot 8:
+  Signature: 2NhTzA1DT4dh1qaNqQcXN2wMPAmA4x7e7BcDo2tFkDdTVbCPWepAkHPfKvd8wnMuQ7yy9uW8SChABcDBRuzqoDxF
+  Status: Error processing Instruction 0: custom program error: 0x1772
+  Log Messages:
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M invoke [1]
+    Program log: Instruction: CreatePortfolio
+    Program 11111111111111111111111111111111 invoke [2]
+    Program 11111111111111111111111111111111 success
+    Program log: AnchorError thrown in programs/skills_on_chain/src/lib.rs:55. Error Code: TooManySkills. Error Number: 6002. Error Message: Cannot share more than 10 skills..
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M consumed 11090 of 200000 compute units
+    Program HEZngZCfHiTb8LtvCpYorPVpFHUYWj78z4nkrVsJzQ4M failed: custom program error: 0x1772

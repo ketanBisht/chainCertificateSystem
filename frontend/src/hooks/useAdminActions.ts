@@ -33,7 +33,7 @@ export function useInitializeAdmin() {
             const program = new anchor.Program(IDL, programId, provider);
 
             const [adminStatePDA] = PublicKey.findProgramAddressSync(
-                [Buffer.from('admin')],
+                [new TextEncoder().encode('admin')],
                 programId
             );
 
@@ -85,12 +85,13 @@ export function useRegisterIssuer() {
             const issuerPubkey = new PublicKey(issuerWalletStr);
             const adminPubkey = wallet.publicKey;
 
+            const encoder = new TextEncoder();
             const [adminStatePDA] = PublicKey.findProgramAddressSync(
-                [Buffer.from('admin')],
+                [encoder.encode('admin')],
                 programId
             );
             const [issuerStatePDA] = PublicKey.findProgramAddressSync(
-                [Buffer.from('issuer'), issuerPubkey.toBuffer()],
+                [encoder.encode('issuer'), issuerPubkey.toBytes()],
                 programId
             );
 
@@ -155,12 +156,13 @@ export function useRevokeIssuer() {
             const issuerPubkey = new PublicKey(issuerWalletStr);
             const adminPubkey = wallet.publicKey;
 
+            const encoder = new TextEncoder();
             const [adminStatePDA] = PublicKey.findProgramAddressSync(
-                [Buffer.from('admin')],
+                [encoder.encode('admin')],
                 programId
             );
             const [issuerStatePDA] = PublicKey.findProgramAddressSync(
-                [Buffer.from('issuer'), issuerPubkey.toBuffer()],
+                [encoder.encode('issuer'), issuerPubkey.toBytes()],
                 programId
             );
 
@@ -204,3 +206,53 @@ export function useRevokeIssuer() {
     const reset = useCallback(() => { setStatus('idle'); setError(null); }, []);
     return { revokeIssuer, status, error, reset };
 }
+
+// ─── Add Admin ──────────────────────────────────────────────────────────────
+
+export function useAddAdmin() {
+    const { connection } = useConnection();
+    const wallet = useWallet();
+    const anchorWallet = useAnchorWallet();
+    const [status, setStatus] = useState<ActionStatus>('idle');
+    const [error, setError] = useState<string | null>(null);
+
+    const addAdmin = useCallback(async (newAdminWalletStr: string) => {
+        if (!wallet.publicKey || !wallet.signTransaction) {
+            setError('Wallet not connected');
+            return;
+        }
+        setStatus('pending');
+        setError(null);
+        try {
+            const programId = new PublicKey(PROGRAM_ID);
+            if (!anchorWallet) throw new Error("Anchor wallet not found");
+            const provider = new anchor.AnchorProvider(connection, anchorWallet, { commitment: 'confirmed' });
+            
+            // @ts-expect-error
+            const program = new anchor.Program(IDL, programId, provider);
+
+            const [adminStatePDA] = PublicKey.findProgramAddressSync(
+                [new TextEncoder().encode('admin')],
+                programId
+            );
+
+            await program.methods
+                .addAdmin(new PublicKey(newAdminWalletStr))
+                .accounts({
+                    adminState: adminStatePDA,
+                    admin: wallet.publicKey,
+                })
+                .rpc();
+
+            setStatus('success');
+        } catch (err: any) {
+            console.error('addAdmin error:', err);
+            setError(err?.message || 'Failed to add admin');
+            setStatus('error');
+        }
+    }, [connection, wallet, anchorWallet]);
+
+    const reset = useCallback(() => { setStatus('idle'); setError(null); }, []);
+    return { addAdmin, status, error, reset };
+}
+

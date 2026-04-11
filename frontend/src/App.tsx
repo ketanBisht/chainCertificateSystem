@@ -11,6 +11,7 @@ import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import Verify from './pages/Verify';
 import ProfilePage from './pages/ProfilePage';
+import PortfolioView from './pages/PortfolioView';
 
 function App() {
   const network = WalletAdapterNetwork.Devnet;
@@ -37,6 +38,7 @@ function App() {
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/verify" element={<Verify />} />
                   <Route path="/u/:wallet" element={<ProfilePage />} />
+                  <Route path="/portfolio/:pda" element={<PortfolioView />} />
                 </Routes>
               </main>
 

@@ -56,7 +56,7 @@ describe("skills_on_chain", () => {
             const tx = new anchor.web3.Transaction().add(transferIx);
             await provider.sendAndConfirm(tx);
             console.log("Transferred 0.1 SOL to issuer for rent.");
-        } catch (e) {
+        } catch (e: any) {
             console.warn("Failed to fund issuer, trying airdrop...", e.message);
             try {
                 await provider.connection.requestAirdrop(
@@ -115,7 +115,7 @@ describe("skills_on_chain", () => {
     // ─── Test 3: Mint Credential (authorized issuer) ───────────────────────────
     it("mints a credential from authorized issuer", async () => {
         await program.methods
-            .mintCredential(METADATA_URI, SKILL_ID)
+            .mintCredential(METADATA_URI, SKILL_ID, "Frontend")
             .accounts({
                 signer: issuerKeypair.publicKey,
                 issuerState: issuerStatePDA,
@@ -137,6 +137,7 @@ describe("skills_on_chain", () => {
         );
         assert.equal(credential.skillId, SKILL_ID, "Skill ID should match");
         assert.equal(credential.metadataUri, METADATA_URI, "Metadata URI should match");
+        assert.equal(credential.tag, "Frontend", "Tag should match");
         assert.isAbove(credential.issuedAt.toNumber(), 0, "issuedAt timestamp should be set");
     });
 
@@ -158,7 +159,7 @@ describe("skills_on_chain", () => {
 
         try {
             await program.methods
-                .mintCredential("ipfs://fake", "fake-skill")
+                .mintCredential("ipfs://fake", "fake-skill", "Fake")
                 .accounts({
                     signer: fakeIssuer.publicKey,
                     issuerState: fakeIssuerStatePDA,
@@ -213,7 +214,7 @@ describe("skills_on_chain", () => {
 
         try {
             await program.methods
-                .mintCredential("ipfs://revoked", "another-skill")
+                .mintCredential("ipfs://revoked", "another-skill", "Tag")
                 .accounts({
                     signer: issuerKeypair.publicKey,
                     issuerState: issuerStatePDA,
@@ -232,6 +233,73 @@ describe("skills_on_chain", () => {
                 e.message?.includes("6004") || // Custom error code we set for UnauthorizedIssuer
                 e.message?.includes("Error"),
                 `Expected an authorization error, got: ${e.message}`
+            );
+        }
+    });
+
+    // ─── Test 6: Create Portfolio (restricted sharing) ─────────────────────────
+    it("creates a portfolio with restricted skills and expiration", async () => {
+        const employer = Keypair.generate().publicKey;
+        const portfolioId = "my-resume-2024";
+        const [portfolioPDA] = PublicKey.findProgramAddressSync(
+            [
+                Buffer.from("portfolio"),
+                admin.publicKey.toBuffer(),
+                Buffer.from(portfolioId),
+            ],
+            program.programId
+        );
+
+        // Duration of 7 days (604800 seconds)
+        const duration = new anchor.BN(604800);
+
+        await program.methods
+            .createPortfolio(portfolioId, employer, [credentialPDA], duration)
+            .accounts({
+                user: admin.publicKey,
+                portfolio: portfolioPDA,
+                systemProgram: SystemProgram.programId,
+            })
+            .rpc();
+
+        const portfolio = await program.account.portfolio.fetch(portfolioPDA);
+        assert.ok(portfolio.user.equals(admin.publicKey), "User should match");
+        assert.ok(portfolio.employer.equals(employer), "Employer should match");
+        assert.equal(portfolio.skills.length, 1, "Should have 1 skill");
+        assert.ok(portfolio.skills[0].equals(credentialPDA), "Skill PDA should match");
+        assert.isAbove(portfolio.expiresAt.toNumber(), portfolio.createdAt.toNumber(), "ExpiresAt should be after CreatedAt");
+    });
+
+    // ─── Test 7: Fail Portfolio with too many skills ──────────────────────────
+    it("fails to create a portfolio with more than 10 skills", async () => {
+        const employer = Keypair.generate().publicKey;
+        const portfolioId = "too-many-skills";
+        const [portfolioPDA] = PublicKey.findProgramAddressSync(
+            [
+                Buffer.from("portfolio"),
+                admin.publicKey.toBuffer(),
+                Buffer.from(portfolioId),
+            ],
+            program.programId
+        );
+
+        // Create a list of 11 fake credential keys
+        const fakeSkills = Array(11).fill(0).map(() => Keypair.generate().publicKey);
+
+        try {
+            await program.methods
+                .createPortfolio(portfolioId, employer, fakeSkills, new anchor.BN(3600))
+                .accounts({
+                    user: admin.publicKey,
+                    portfolio: portfolioPDA,
+                    systemProgram: SystemProgram.programId,
+                })
+                .rpc();
+            assert.fail("Should have failed with TooManySkills");
+        } catch (e: any) {
+            assert.ok(
+                e.message?.includes("TooManySkills") || e.message?.includes("6002"),
+                `Expected TooManySkills error, got: ${e.message}`
             );
         }
     });
